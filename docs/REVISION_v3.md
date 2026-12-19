@@ -89,3 +89,44 @@ Checks: helper guards tested (no-overlap case raises, NaN p raises, invalid sex 
 
 - Two PVQD speakers were stored twice under different IDs (PT006 = PT078: F, 54, MTD; PT007 = PT070: F, 36/37, granuloma). The global spectral screen of notebook 11 flagged them (cosine 0.999 and 1.000; waveforms not identical, r 0.03 and 0.09, so different takes) and listening confirmed the same speaker. Notebook 05 cell 8 now leaves out PT078 and PT070 (`DUP_SPEAKERS`). PVQD: 204 speakers (82 healthy, 122 pathological); total 2,488.
 - Rerun needed: 05, 06, 07, 08, 11, 12, 13. Features are reused from the content-hashed cache (no extraction, CPU is enough); prediction parts get a new RUN_ID automatically. Notebook 14 is not rerun (its PVQD pair check refers to the removed speakers).
+
+## Revision v3.3 (code unification, 2026-12-20)
+
+Drafts 8 and 9 of the paper were built from notebooks `16_mitigation_v2` and `17_evidence_checks`. Those
+notebooks were run in December 2026 on the pre-v3.2 data: PVQD n = 206 (the two duplicate speakers still in),
+notebook-05 v2 predictions (age+sex with C fixed at 1), and the `*_v5` float16 features. They were never in
+this repository. Their numbers cannot be combined with the v3.2 numbers of V8 and must not be cited.
+
+- `notebooks/16_mitigation.ipynb` and `notebooks/17_evidence_checks.ipynb` are ports of those notebooks to v3.2:
+  - the 2,488-speaker table (asserted, with PVQD = 204 and PT070/PT078 excluded);
+  - the notebook-05 run signature (asserted: `c8b615da9b73d03a`);
+  - `*_nb_v6.npz` features, with speaker order and window hashes checked against `master_a5.csv`;
+  - the v3.2 predictions, including the age+sex model with the inner choice of C.
+  - Outputs go to `results/16_mitigation_v3` and `results/17_evidence_v3`. Prediction parts are keyed by the
+    run id.
+- **Matched AUC:** exact expected matched AUC with the class-stratified bootstrap of notebook 05, instead of 500
+  random matchings. This also applies inside each retraining replicate of notebook 17, section 5. All scores of
+  one test corpus share the same replicates, so every difference is paired.
+- **Pooling:** REML with Hartung–Knapp intervals is now primary, with 95% prediction intervals. The SE used is the
+  larger of the REML and HK SEs, so the prediction interval is never narrower than the CI. DerSimonian–Laird is
+  printed alongside; its implementation is checked against `statsmodels` in every run.
+- **Notebook 16:** the refitted baseline must reproduce notebook 05 (ΔAUC < 0.005). The matched training set
+  must have the same size as in notebook 05 for every fold.
+- **Notebook 16 wording:** it no longer calls the `norm+weight` comparison "pre-specified". Its results on the
+  older data were already known, so the v3.3 run is a re-run.
+- **Notebook 17:** the mitigation − baseline differences are no longer duplicated; they are table T3 of
+  notebook 16. Section 4 (single sites) covers every multi-site corpus.
+- **`docs/ANALYSIS_PLAN_decisive.md`:** a DRAFT plan for the next experiment (source vs spectral/level features,
+  healthy-only corpus identification, permutation negative control, retraining on single-site corpora, caliper
+  and overlap matching), with a decision rule. The authors must confirm it in a commit before notebook 18 is
+  written.
+
+Checks before release:
+- Every code cell parses (`ast`).
+- Both notebooks ran end to end on a synthetic layout that mimics notebook 05's outputs (328 speakers, real LOCO
+  predictions made with the notebook-05 procedure):
+  - the refitted baseline reproduced the predictions (max |Δp| 2e-7 for eGeMAPS, ΔAUC 0);
+  - LEACE left no correlation with age/sex (9e-16);
+  - the balanced weights were exact;
+  - a wrong run id and a wrong speaker count both stopped the notebooks.
+- **Not checked:** neither notebook has run on the real data. That run, in Colab, is the next step: 16, then 17.

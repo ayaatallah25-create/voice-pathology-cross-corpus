@@ -32,10 +32,13 @@ No audio, no speaker-level metadata and no derived features are included. All co
 | `11_checks_before_writing` | Within-corpus baselines with nested CV, duplicate scan in all corpora, age/sex-adjusted analysis | CPU |
 | `12_severity_and_svd_check` | Detection by GRBAS grade (HUPA, PVQD); SVD speaker check | CPU |
 | `13_severity_adjusted_and_figures` | Age-adjusted severity correlation; final within-corpus and severity figures | CPU |
+| `14_checks_before_rewrite` | Three checks before the rewrite: PVQD Holm p-value with 200,000 replicates, windows longer than 1 s, PVQD duplicate pairs by listening | CPU |
+| `16_mitigation` | Mitigation of the age/sex shortcut: matched training, balanced weights, normative residuals, LEACE (v3.3) | CPU |
+| `17_evidence_checks` | Age dependence per corpus, held-out added value of the voice, single sites, bootstrap with retraining (v3.3) | CPU |
 
 Order used for the published results: 01, 03, 04, 05, 09, 10a, 10b, then 05, 06, 07, 08, 09, 11, 12, 13. Notebook 09 revealed that the first PVQD windows often contained speech instead of the vowel; 10a/10b correct this, and 05–09 are then run again on the corrected data.
 
-**Revision v3.** After an internal review, notebooks 05–08 and 10a–13 were revised (matched-AUC estimation and inference, age+sex model selection, content-hashed feature caches, AVFAD-HSA matched analysis, adjusted analysis, global duplicate screen). For the v3 results run 05, 06, 07, 08, 11, 12, 13 in that order; results go to folders ending in `_v3`. Details: `docs/REVISION_v3.md`.
+**Revision v3.** After an internal review, notebooks 05–08 and 10a–13 were revised (matched-AUC estimation and inference, age+sex model selection, content-hashed feature caches, AVFAD-HSA matched analysis, adjusted analysis, global duplicate screen). For the v3 results run 05, 06, 07, 08, 11, 12, 13 in that order; results go to folders ending in `_v3`. Then, from revision v3.3, run 16 and then 17. Both refuse to run unless the speaker table and the notebook-05 predictions are those of the v3.2 run. Details: `docs/REVISION_v3.md`. The next experiment is described in `docs/ANALYSIS_PLAN_decisive.md`; it is run only after the authors have confirmed that plan.
 
 The notebooks expect the folder layout `MyDrive/AI_Voice_Research/data/` in Google Drive. AVFAD (zip files) and HUPA (`HUPA_db.zip`) must be placed there by the user after access has been granted.
 
