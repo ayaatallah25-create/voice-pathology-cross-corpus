@@ -1,0 +1,11 @@
+# never commit audio, corpora or derived data
+*.wav
+*.nsp
+*.egg
+*.zip
+*.npz
+*.npy
+data/
+results/
+.ipynb_checkpoints/
+__pycache__/

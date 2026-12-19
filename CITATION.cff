@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "Confound-controlled cross-corpus voice pathology detection (code)"
+authors:
+  - family-names: Atallah
+    given-names: Aya
+    affiliation: "Northern Technical University, Kirkuk, Iraq"
+    orcid: "https://orcid.org/0009-0000-4468-5230"
+  - family-names: Nasret
+    given-names: Ali N.
+    affiliation: "Northern Technical University, Kirkuk, Iraq"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Age, Recording Site, or Voice? A Confound-Controlled Leave-One-Corpus-Out Evaluation of Voice Pathology Detection Across Five Public Corpora"
+  authors:
+    - family-names: Atallah
+      given-names: Aya
+    - family-names: Nasret
+      given-names: Ali N.
+  journal: "IEEE Journal of Biomedical and Health Informatics (submitted)"
+  year: 2026
