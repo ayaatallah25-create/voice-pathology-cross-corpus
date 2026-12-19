@@ -130,3 +130,25 @@ Checks before release:
   - the balanced weights were exact;
   - a wrong run id and a wrong speaker count both stopped the notebooks.
 - **Not checked:** neither notebook has run on the real data. That run, in Colab, is the next step: 16, then 17.
+
+### v3.3.1 (after the first Colab run of notebook 17, 2026-12-20)
+
+**Problem.** Section 4 of notebook 17 stopped with `ValueError: undefined AUC`. In a small site, some
+bootstrap resamples leave no decade × sex cell with both classes, so the matched AUC of that resample is
+undefined. The site concerned was most likely PVQD_LA (20 healthy, 23 pathological).
+
+**Fix.**
+- A site gets a matched analysis only if it has at least 15 speakers per class and at least 10 expected
+  matched pairs.
+- Undefined replicates are dropped and counted (`undefined_boot`). A site is flagged `unstable` if more than 1%
+  of its replicates are dropped.
+- The expected number of matched pairs is printed and saved for every site.
+- Only this site-level analysis drops undefined replicates. Everywhere else an undefined AUC still stops the
+  run.
+
+**Testing.** Smoke-tested on the synthetic layout, plus a unit case with little age overlap: 32 of 500
+replicates were undefined, dropped and counted.
+
+**Rerun.** Sections 1–3 reuse their saved parts. Section 5 starts fresh.
+
+**Results.** Results of the first run, compared with draft 9: `docs/RESULTS_v3.3_notebooks16_17.md`.
