@@ -1,28 +1,23 @@
 # Analysis plan: is the residual cross-corpus signal voice or recording channel?
 
-**Status: DRAFT, not confirmed by the authors. Nothing in sections 3–6 has been run.**
-Sections 1–2 were updated on 2026-12-20 after notebooks 16 and 17 v3.3.1.
+**Status: decisions fixed on 2026-12-20; awaiting the authors' sign-off. Nothing in sections 3–7 has been run.**
 
-**Checklist for the authors (both must agree):**
-1. E1(b): from each corpus's documentation, confirm that HUPA, SVD, VOICED and AVFAD-HSA each recorded both
-   classes at one site with one protocol. Record the source (paper or web page) next to each corpus.
-2. E2: C fixed at 0.1.
-3. E3: a mean permutation AUC above 0.53 means leakage.
-4. E4-primary: with or without AVFAD-HSA (see the caution at the end of section 2).
-5. Section 4: 100 retraining replicates.
-6. Read the decision rule in section 5 and accept that the paper's claim follows it, whatever the result.
+**Who decided:**
+- At the authors' request, Claude (acting as methods supervisor) checked the corpus documentation and fixed the
+  open items. The reason for each decision is given where it appears.
+- To sign off, the authors change the status line to "CONFIRMED on <date> by A. Atallah and A. N. Nasret" and
+  commit with the message `Analysis plan confirmed`.
 
-Then replace each **[CONFIRM]** with the chosen value, change this status line to "CONFIRMED on <date> by
-A. Atallah and A. N. Nasret", commit with the message `Analysis plan confirmed`, and push it to GitHub. The
-GitHub date is the public record.
-The authors confirm the plan by editing the items marked **[CONFIRM]** and committing the file with the
-message `Analysis plan confirmed`. The commit date is the record that the plan came before the results.
-Notebook 18, which carries out the plan, is written only after that commit. Any later change goes to
-"Deviations" at the end, with its date and reason. Silent edits are not allowed.
+**Order of work:**
+- Notebook 18, which carries out the plan, is run only after that commit is on GitHub. The GitHub date is the
+  public record that the plan came before the results.
+- Any later change goes to "Deviations" at the end, with its date and reason. Silent edits are not allowed.
 
-Data: revision v3.2 (2,488 speakers; PVQD 204), notebook-05 run `c8b615da9b73d03a`, features `*_nb_v6.npz`
-(4-kHz band, −25 dBFS), logistic regression with C chosen by inner leave-one-corpus-out (LOCO), exactly as
-notebook 05.
+**Data and model:**
+- Revision v3.2: 2,488 speakers, PVQD 204.
+- Notebook-05 run `c8b615da9b73d03a`.
+- Features `*_nb_v6.npz`: 4-kHz band, −25 dBFS.
+- Logistic regression with C chosen by inner leave-one-corpus-out (LOCO), exactly as notebook 05.
 
 ## 1. Why this plan
 
@@ -42,7 +37,7 @@ Matching on age and sex does not separate these two readings. This plan is the e
 
 ## 2. What the authors have already seen (so it cannot be called pre-specified)
 
-All of the following were seen before this plan was confirmed. Full numbers are in
+All of the following were seen before this plan was fixed. Full numbers are in
 `docs/RESULTS_v3.3_notebooks16_17.md`.
 
 - **Pooled LOCO results** (notebook 05/06): all and matched AUCs, per corpus and pooled, for eGeMAPS, WavLM and
@@ -55,7 +50,7 @@ All of the following were seen before this plan was confirmed. Full numbers are 
   - AVFAD-HSA matched, eGeMAPS 0.590; eGeMAPS − age alone +0.095 (0.020–0.169).
   - AVFAD-HSA matched, WavLM 0.671; WavLM − age+sex +0.175.
   - PVQD-LA (10 matched pairs) is descriptive only.
-- **Other single-site results:**
+- **Other single-site and within-corpus results:**
   - Site-controlled pooled estimate: 0.63 (0.60–0.66).
   - Within-corpus PVQD eGeMAPS AUC: 0.774.
 - **Mitigation** (notebook 16): seven training-side methods. None changed the matched AUC (norm+weight − base
@@ -68,118 +63,213 @@ Not seen:
 - corpus identification (E2);
 - the permutation control (E3);
 - any model trained only on single-site corpora (E4-primary);
-- caliper and overlap-weight matching (E5).
+- caliper and overlap-weight matching (E5);
+- the silence-only channel test (E6).
 
 Results that only repeat the analyses above are reported as **confirmatory re-runs**, not as tests planned in
 advance.
 
-**Caution for E4:** AVFAD-HSA has already been seen as a *test* set. Including it in E4-primary is still a new
-analysis, because the training sets differ, but its result is partly foreseeable. The [CONFIRM] choice in E4
-should be made with this in mind.
+## 3. Which corpora recorded both classes at one site (checked 2026-12-20)
 
-## 3. Experiments
+| Corpus | Tier | What the documentation says |
+|---|---|---|
+| HUPA | **A** | **Site:** all participants were recorded at Hospital Universitario Príncipe de Asturias, in one acoustically treated room, "following identical conditions for all participants". **Chain:** Kay CSL 4300B, Shure SM48 at 15 cm and 45°, fixed gain. **Source:** Puerta-Acevedo et al., *Data in Brief* 2026, section 4.3; Zenodo 17704572. |
+| AVFAD-HSA | **A** | **Chain:** one recording chain for the whole database: Behringer ECM 8000 on a tripod at 30 cm, Presonus AudioBox, 48 kHz. **Site:** controls were recruited partly at the hospitals. HSA is one "Visit place" in the metadata, holding both classes. **Source:** Jesus et al., IntechOpen 2017, section 2. |
+| VOICED | **B** | **Chain:** one device and protocol for all speakers: Samsung Galaxy S4 with Vox4Health, 20 cm, 45°, quiet room, the same noise filter. **Site:** recordings were made at the Federico II hospital ambulatories **or** at the ICAR-CNR medical room. The paper does not say which group was recorded where. **Source:** Cesari et al., *Comput. Electr. Eng.* 2018, section 3; PhysioNet. |
+| SVD | **B** | **Chain:** one system for the database: Kay CSL 4300B, condenser microphone, 50 kHz (Pützer, *PHONUS* 13, 2008). **Site:** patients were recorded in the clinical phonetics lab at the Caritas clinic St. Theresia. Where the healthy speakers were recorded is not documented. Secondary sources name both that lab and the Institute of Phonetics, and the HUPA paper notes "limited detail on the acoustic environment". |
+
+- **Tier A:** one place and one recording chain for both classes, documented.
+- **Tier B:** one recording chain, but where each class was recorded is not documented.
+- PVQD and the other AVFAD sites are excluded: their classes come mostly from different sites.
+
+**What this means for the design:**
+- Tier A alone gives only two corpora, which is too few to pool.
+- The single-site analyses therefore use all four corpora. Every pooled result is repeated on Tier A alone
+  (descriptive).
+- E6 adds a direct test of the channel that does not rely on documentation.
+
+## 4. Experiments
 
 ### E1. Source versus spectral/level features (primary)
 
-eGeMAPS v02 functionals are split by name into four groups. Every feature is in exactly one group, and
-notebook 18 asserts that the four groups cover all 88 features.
+The eGeMAPS v02 functionals are split into four groups by name, as in the table below:
+- The rules are applied in the order TEMPORAL, FORMANT, SOURCE, SPECTRAL/LEVEL.
+- Notebook 18 asserts that every one of the 88 features falls in exactly one group, and that each group has the
+  size given in the table.
 
-| Group | Features (name prefix) | Reasoning |
-|---|---|---|
-| SOURCE | `F0semitoneFrom27.5Hz`, `jitterLocal`, `shimmerLocaldB`, `HNRdBACF`, `logRelF0-H1-H2`, `logRelF0-H1-A3` | Phonation: periodicity, perturbation, glottal source. Least sensitive to the microphone and the room. |
-| SPECTRAL/LEVEL | `loudness`, `equivalentSoundLevel`, `spectralFlux`, `mfcc`, `alphaRatio`, `hammarbergIndex`, `slope` | Spectral envelope and level. Most sensitive to the channel. |
-| FORMANT | `F1…`, `F2…`, `F3…` (frequency, bandwidth, amplitude) | Vocal tract. Reported only. |
-| TEMPORAL | `loudnessPeaksPerSec`, `VoicedSegments…`, `MeanVoicedSegment…`, `StddevVoicedSegment…`, `MeanUnvoicedSegment…`, `StddevUnvoicedSegment…` | Almost constant on 1-s vowel windows. Reported only. |
+| Group | Name rule | n | Reasoning |
+|---|---|---|---|
+| TEMPORAL | `loudnessPeaksPerSec`, `VoicedSegmentsPerSec`, `MeanVoicedSegmentLengthSec`, `StddevVoicedSegmentLengthSec`, `MeanUnvoicedSegmentLength`, `StddevUnvoicedSegmentLength` | 6 | Almost constant on 1-s vowel windows. Reported only. |
+| FORMANT | starts with `F1`, `F2`, `F3` | 18 | Vocal tract. Reported only. |
+| SOURCE | starts with `F0semitoneFrom27.5Hz`, `jitterLocal`, `shimmerLocaldB`, `HNRdBACF`, `logRelF0-H1-H2`, `logRelF0-H1-A3` | 20 | Phonation: periodicity, perturbation, glottal source. Less sensitive to the channel. |
+| SPECTRAL/LEVEL | starts with `loudness_sma3`, `equivalentSoundLevel`, `spectralFlux`, `mfcc`, `alphaRatio`, `hammarbergIndex`, `slope` | 44 | Spectral envelope and level. Most sensitive to the channel. |
 
-For each group, a LOCO model is trained with the notebook-05 design (all training speakers, inner choice of C).
+For each group, a LOCO model is trained with the notebook-05 design: all training speakers, inner choice of C.
 
-Evaluation sets:
-- **(a)** Age/sex-matched test speakers of all five corpora, using the exact expected matched AUC.
-- **(b)** Sets where one site recorded both classes: AVFAD-HSA, HUPA, SVD and VOICED.
-  **[CONFIRM]** from the documentation of each corpus that its two classes were recorded at one site.
-  PVQD is excluded from set (b).
+**Evaluation sets:**
+- **(a)** Age/sex-matched test speakers of all five corpora, scored with the exact expected matched AUC.
+- **(b)** The single-site corpora of section 3. All four are pooled, and Tier A is reported alone.
 
-Endpoints:
-- **E1-primary:** pooled matched AUC of SOURCE on set (a). Test H1: AUC > 0.5.
-- **E1-contrast:** paired difference SOURCE − SPECTRAL/LEVEL on the same matched speakers, per corpus and pooled.
+**Endpoints:**
+- **E1-primary:** pooled matched AUC of SOURCE on set (a). Test H1: AUC ≠ 0.5, two-sided. The claim needs
+  AUC > 0.5.
+- **E1-contrast:** paired difference SOURCE − SPECTRAL/LEVEL on the same matched speakers, per corpus and
+  pooled.
 
-Limitation, stated in advance: pathology also changes spectral tilt (for example, a breathy voice raises
-H1–H2 and lowers the alpha ratio). A SPECTRAL/LEVEL signal is therefore not proof of a channel effect. The
-decision rule in section 5 uses the two groups together and does not treat either one alone as proof.
+**Limitations stated in advance:**
+- **Pathology also changes spectral tilt.** For example, a breathy voice raises H1–H2 and lowers the alpha ratio.
+  A SPECTRAL/LEVEL signal is therefore not proof of a channel effect.
+- **SOURCE is not free of the channel.** Background noise lowers HNR and shimmer.
+- **The groups differ in size:** 20 against 44 features.
+
+For these reasons the decision rule (section 6) uses the groups together with E2 and E6, never one group alone.
 
 ### E2. Corpus identification from healthy speakers only
 
-Using healthy speakers only, a multinomial logistic regression predicts the corpus. It uses stratified
-5-fold CV with C fixed at 0.1 **[CONFIRM]**. It is run once per feature group of E1 and once on all eGeMAPS.
+**Model:**
+- Healthy speakers only. A multinomial logistic regression with balanced class weights predicts the corpus.
+- Stratified 5-fold CV. C is chosen by an inner 5-fold CV over {0.001, 0.01, 0.1, 1}.
+- Run once per feature group of E1, once on all eGeMAPS, and once on age and sex alone (reference).
 
-- Endpoint: macro one-vs-rest AUC for corpus identity, per group.
-- Purpose: to measure how much channel/corpus information each group carries when pathology plays no part.
+**Endpoint and purpose:**
+- Endpoint: macro one-vs-rest AUC for corpus identity.
+- Purpose: to measure how much corpus information each group carries when pathology plays no part.
+- Expected pattern under the channel reading: high corpus identity for SPECTRAL/LEVEL, low for SOURCE.
 
-The expected pattern under the channel reading: high corpus identity for SPECTRAL/LEVEL, low for SOURCE.
+**Decision on C:** C is chosen by inner CV, not fixed at 0.1. A fixed C would favour whichever group it happens
+to suit (20 against 44 features), and inner CV costs little.
+
+**Limitation:** corpus is confounded with language, because the vowel /a/ differs between languages, mostly in
+its formants. Corpus identity is therefore not pure channel.
 
 ### E3. Negative control: labels permuted within cells
 
-Labels are permuted within corpus × 10-year age bin × sex cells. The full eGeMAPS LOCO pipeline then runs on
-the permuted labels, including the inner choice of C and matched scoring. This is repeated 100 times.
+**Procedure:**
+- Labels are permuted within cells of corpus × 10-year age bin × sex.
+- The full eGeMAPS LOCO pipeline then runs on the permuted labels, including the inner choice of C and matched
+  scoring.
+- This is repeated 100 times.
 
-- Expected result: pooled matched AUC ≈ 0.5.
-- The 2.5–97.5 percentiles give the pipeline's empirical null.
-- A mean above 0.53 **[CONFIRM threshold]** means leakage. If that happens, no other result of this plan is
-  interpreted until the cause is found.
+**Expected result:**
+- The pooled matched AUC should be about 0.5. The 2.5–97.5 percentiles give the pipeline's empirical null.
+- The all-speaker AUC under permutation is also reported. It is expected to be above 0.5, because the cells keep
+  each age bin's class mix, so it shows how much the age bin alone can give.
 
-### E4. Retraining without the confounded sites
+**Leakage rule:** a mean permuted matched AUC above **0.52** means leakage. If that happens, no other result of
+this plan is interpreted until the cause is found.
 
-- **E4-primary:** LOCO among the single-site sets only: HUPA, SVD and VOICED, with AVFAD-HSA as a fourth
-  corpus. **[CONFIRM: with or without AVFAD-HSA]** PVQD and the other AVFAD sites are out of both training and
-  testing. Endpoint: pooled matched paired difference, eGeMAPS − age+sex. Test H2: difference > 0.
-- **E4-secondary:** LOCO on AVFAD, HUPA, SVD and VOICED (PVQD fully removed), for all four feature sets.
-  This repeats an analysis already seen on older data (section 2), so it is a confirmatory re-run.
+**Why 0.52:**
+- The standard error of the mean over 100 permutations is about 0.003, so 0.52 is far outside chance.
+- A leak of 0.02 would already matter: it is about one seventh of the matched voice − age+sex difference (0.14).
+- The earlier draft's threshold of 0.53 was looser than needed.
+
+### E4. Retraining on single-site corpora
+
+**E4-primary**
+- **Design:** LOCO among HUPA, SVD, VOICED and AVFAD-HSA only. PVQD and the other AVFAD sites are out of both
+  training and testing.
+- **Endpoint:** pooled matched paired difference, eGeMAPS − age+sex.
+- **Test H2:** difference ≠ 0, two-sided. The claim needs a difference > 0.
+- **Decision: AVFAD-HSA is included.**
+  - Without it only three corpora remain, and a Hartung–Knapp interval with 2 degrees of freedom is too wide to
+    answer the question.
+  - AVFAD-HSA has been seen as a test set (section 2). The analysis is still new, because E4 changes the
+    training data of every fold.
+
+**E4-sensitivity** (descriptive)
+- The same analysis without AVFAD-HSA (three corpora).
+- Tier A only, as two transfers: train on HUPA and test on AVFAD-HSA, then the reverse.
+
+**E4-secondary**
+- LOCO on AVFAD, HUPA, SVD and VOICED (PVQD fully removed), for all three feature sets.
+- This repeats an analysis already seen on older data (section 2), so it is a confirmatory re-run.
 
 ### E5. Matching sensitivity
 
-Matching uses exact sex and age calipers of ±3 and ±5 years: 1:1 greedy nearest-neighbour matching without
-replacement, averaged over 200 random patient orders. As a third option, overlap weights from a logistic
-propensity model (age, age², sex) are fitted inside each test corpus.
+Two alternatives to the decade matching of v3.2 are compared:
+- **Age calipers.** Exact sex, with age calipers of ±3 and ±5 years: 1:1 greedy nearest-neighbour matching
+  without replacement, averaged over 200 random patient orders.
+- **Overlap weights.** Weights from a logistic propensity model (age, age², sex), fitted inside each test
+  corpus.
 
-- Endpoint: pooled matched AUC of the primary eGeMAPS model under each scheme, next to the decade matching of
-  v3.2.
-- Also reported: standardized mean differences for age and sex after each scheme.
+**Endpoint:** pooled matched AUC of the primary eGeMAPS model under each scheme, next to the decade matching of
+v3.2.
 
-## 4. Statistics (all experiments)
+**Also reported:** standardized mean differences for age and sex after each scheme.
 
-Estimators and code are those of notebooks 05, 16 and 17 v3.3.1. They are shared, not rewritten. A site or
-corpus enters a matched analysis only with at least 15 speakers per class and at least 10 expected matched
-pairs.
+### E6. Silence-only channel test (new; does not rely on documentation)
 
+If patients and controls were recorded in different rooms or with different chains, this shows in the recording
+itself, even where nobody speaks.
 
-- **Per-corpus AUCs:** class-stratified speaker bootstrap. Matched AUCs use exact inclusion weights
-  (notebook 05 helpers).
-- **Paired differences:** centred bootstrap test with 20,000 replicates; each p-value is reported with its
-  Monte Carlo SE.
+**Silence segments:**
+- From each original file, before the 1-s vowel window is cut, the non-voiced segments are taken: frames more
+  than 30 dB below the file's peak frame energy, at the start and at the end.
+- A speaker enters only with at least 150 ms of such segments. Exclusions are counted per corpus and class.
+
+**Features:**
+- noise-floor level (dBFS), mean and SD;
+- the long-term average spectrum of the silence, in 8 bands up to 4 kHz;
+- spectral flatness.
+
+**Model and endpoint:**
+- Model: logistic regression with balanced weights, stratified 5-fold CV inside each corpus.
+- Endpoint: AUC for the class label from silence alone, per corpus, with a bootstrap CI.
+
+**Interpretation, fixed now:**
+- A silence-only AUC whose CI lies above 0.60 in a corpus is evidence of a channel difference between the
+  classes in that corpus. That corpus's single-site status is then reported as doubtful.
+- Set (b) and E4 are **not** changed because of E6. The decision rule uses E6 only as stated in section 6.
+- A corpus with too little silence (for example, files trimmed to the vowel) is reported as "not testable",
+  with the reason.
+
+## 5. Statistics (all experiments)
+
+**Code and inclusion:**
+- Estimators and code are those of notebooks 05, 16 and 17 v3.3.1. They are shared, not rewritten.
+- A site or corpus enters a matched analysis only with at least 15 speakers per class and at least 10 expected
+  matched pairs.
+
+**Estimation:**
+- **Per-corpus AUCs:** class-stratified speaker bootstrap. Matched AUCs use exact inclusion weights (notebook 05
+  helpers).
+- **Paired differences:** centred bootstrap test with 20,000 replicates. Each p-value is reported with its Monte
+  Carlo SE.
 - **Pooling across corpora:** REML with Hartung–Knapp 95% CI (primary), a 95% prediction interval, and
   DerSimonian–Laird for comparison.
 - Every pooled result is reported with and without PVQD, apart from sets that already exclude PVQD.
-- **Multiplicity:** H1 and H2 form one Holm family of two. Everything else is descriptive, with no
-  significance claims.
-- **Uncertainty from training:** as notebook 17 section 5, for the E1-primary and E4-primary models only
-  (100 retraining replicates **[CONFIRM]**).
 
-## 5. Decision rule (fixed before running)
+**Multiplicity:** H1 and H2 form one Holm family of two. Everything else is descriptive, with no significance
+claims.
+
+**Uncertainty from training:** computed as in notebook 17 section 5, for the E1-primary and E4-primary models
+only.
+- **Decision: 200 retraining replicates**, the same number as notebook 17.
+- That run took 14 minutes, so 200 is affordable, and the intervals stay comparable.
+
+## 6. Decision rule (fixed before running)
 
 | Outcome | Condition | What the paper may claim |
 |---|---|---|
-| **Voice supported** | E3 null mean ≤ 0.53; H1 rejected (SOURCE matched AUC > 0.5 after Holm); H2 rejected (E4-primary difference > 0 after Holm); and the SOURCE − SPECTRAL/LEVEL contrast is not significantly negative | A modest phonatory signal transfers across corpora beyond age, sex and recording site |
-| **Channel dominant** | E3 passes, and either H1 is not rejected while SPECTRAL/LEVEL > SOURCE (paired 95% CI excludes 0), or H2 is not rejected | The residual signal cannot be separated from the recording channel; the paper becomes an audit and a negative result |
-| **Inconclusive** | Anything else | Report bounds only. Do not submit until a corpus with both classes from one site and protocol (for example Bridge2AI-Voice, if its suitability is confirmed) gives an independent test |
+| **Stop** | The E3 mean permuted matched AUC is above 0.52. | Nothing, until the leak is found and fixed. The fix and the rerun go to Deviations. |
+| **Voice supported** | All four hold, H1 and H2 after Holm:<br>1. E3 passes.<br>2. H1 is rejected, with SOURCE AUC > 0.5.<br>3. H2 is rejected, with difference > 0.<br>4. The SOURCE − SPECTRAL/LEVEL contrast is not significantly negative. | A modest phonatory signal transfers across corpora beyond age, sex and recording site.<br>If E6 flags a channel difference in a Tier B corpus, the claim is restricted to the analyses without that corpus, which are reported next to it. |
+| **Channel dominant** | E3 passes, and either:<br>(i) the E4-primary difference has an upper 95% bound below 0.05; or<br>(ii) H1 is not rejected, and SPECTRAL/LEVEL − SOURCE > 0 with a paired 95% CI that excludes 0. | The residual signal cannot be separated from the recording channel. The paper becomes an audit with a negative result. |
+| **Inconclusive** | Anything else, including H2 not rejected with an upper bound of 0.05 or more. | Report bounds only, and do not claim a voice signal.<br>Before submitting, seek a corpus that recorded both classes at one site with one protocol, for example Bridge2AI-Voice if its suitability is confirmed. |
 
-E5 does not change the decision. If the caliper or overlap estimates differ from decade matching by more than
-0.03 AUC, the paper reports this as a limitation of the matching.
+**Why "channel dominant" needs positive evidence:**
+- With four corpora, H2 can fail to be rejected simply because of low power. A non-significant H2 is therefore
+  not evidence of a channel.
+- An upper bound below 0.05 is evidence: it shows that the advantage has largely gone in single-site corpora,
+  against 0.14 overall.
 
-## 6. Outputs
+**E5 does not change the decision.** If the caliper or overlap estimates differ from decade matching by more
+than 0.03 AUC, the paper reports this as a limitation of the matching.
 
-- Notebook `18_decisive.ipynb` writes to `results/18_decisive_v3`, with parts keyed by the notebook-05
-  run id.
+## 7. Outputs
+
+- Notebook `18_decisive.ipynb` writes to `results/18_decisive_v3`, with parts keyed by the notebook-05 run id.
 - It runs once. If it is run again after a code fix, both runs are kept and listed under Deviations.
+- E6 needs the original audio files on Google Drive, as in notebooks 03 and 04.
 
 ## Deviations
 
