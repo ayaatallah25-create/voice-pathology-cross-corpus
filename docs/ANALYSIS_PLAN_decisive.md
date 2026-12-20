@@ -1,6 +1,20 @@
 # Analysis plan: is the residual cross-corpus signal voice or recording channel?
 
 **Status: DRAFT, not confirmed by the authors. Nothing in sections 3–6 has been run.**
+Sections 1–2 were updated on 2026-12-20 after notebooks 16 and 17 v3.3.1.
+
+**Checklist for the authors (both must agree):**
+1. E1(b): from each corpus's documentation, confirm that HUPA, SVD, VOICED and AVFAD-HSA each recorded both
+   classes at one site with one protocol. Record the source (paper or web page) next to each corpus.
+2. E2: C fixed at 0.1.
+3. E3: a mean permutation AUC above 0.53 means leakage.
+4. E4-primary: with or without AVFAD-HSA (see the caution at the end of section 2).
+5. Section 4: 100 retraining replicates.
+6. Read the decision rule in section 5 and accept that the paper's claim follows it, whatever the result.
+
+Then replace each **[CONFIRM]** with the chosen value, change this status line to "CONFIRMED on <date> by
+A. Atallah and A. N. Nasret", commit with the message `Analysis plan confirmed`, and push it to GitHub. The
+GitHub date is the public record.
 The authors confirm the plan by editing the items marked **[CONFIRM]** and committing the file with the
 message `Analysis plan confirmed`. The commit date is the record that the plan came before the results.
 Notebook 18, which carries out the plan, is written only after that commit. Any later change goes to
@@ -12,9 +26,11 @@ notebook 05.
 
 ## 1. Why this plan
 
-The v3.2 results show that the voice model keeps a cross-corpus signal after age/sex matching.
-- eGeMAPS matched pooled AUC: 0.66 (0.62–0.70).
-- Matched eGeMAPS − age+sex: +0.143 (0.092–0.194).
+The v3.2 data, analysed with notebooks 05, 16 and 17 (revision v3.3.1), show that the voice model keeps a
+cross-corpus signal after age/sex matching (REML, Hartung–Knapp 95% CI; PI = 95% prediction interval):
+- eGeMAPS matched pooled AUC: 0.66 (0.61–0.71).
+- Matched eGeMAPS − age+sex: +0.143 (0.080–0.207); PI −0.014 to +0.300.
+- Held-out added value of the voice over age and sex, matched: +0.114 (0.055–0.173).
 
 The paper cannot yet say what this signal is. Two readings fit the numbers equally well:
 
@@ -26,15 +42,40 @@ Matching on age and sex does not separate these two readings. This plan is the e
 
 ## 2. What the authors have already seen (so it cannot be called pre-specified)
 
-- AVFAD-HSA matched: eGeMAPS 0.59, WavLM 0.67 (Holm p = 0.055).
-- Site-controlled pooled estimate: 0.63 (0.60–0.66).
-- Within-corpus PVQD eGeMAPS AUC: 0.774.
-- LOCO without PVQD: run in December 2026 on the pre-v3.2 data (notebook `14_review_checks`, scenario d, not in
-  this repository).
-- Mitigation results: draft 9, and notebook 16 v3.3 once it is run.
+All of the following were seen before this plan was confirmed. Full numbers are in
+`docs/RESULTS_v3.3_notebooks16_17.md`.
 
-Results that only repeat these analyses are reported as **confirmatory re-runs**, not as tests planned in advance.
-Everything in sections 3–5 is new.
+- **Pooled LOCO results** (notebook 05/06): all and matched AUCs, per corpus and pooled, for eGeMAPS, WavLM and
+  HuBERT; the age+sex, site and level baselines.
+- **Without PVQD:**
+  - The PVQD test fold omitted from pooling (notebook 17): matched eGeMAPS − age+sex +0.140 (0.050–0.230).
+  - LOCO retrained without PVQD: run in December 2026 on the pre-v3.2 data (notebook `14_review_checks`,
+    scenario d, not in this repository).
+- **Single sites** (notebook 17, section 4):
+  - AVFAD-HSA matched, eGeMAPS 0.590; eGeMAPS − age alone +0.095 (0.020–0.169).
+  - AVFAD-HSA matched, WavLM 0.671; WavLM − age+sex +0.175.
+  - PVQD-LA (10 matched pairs) is descriptive only.
+- **Other single-site results:**
+  - Site-controlled pooled estimate: 0.63 (0.60–0.66).
+  - Within-corpus PVQD eGeMAPS AUC: 0.774.
+- **Mitigation** (notebook 16): seven training-side methods. None changed the matched AUC (norm+weight − base
+  +0.004, −0.009 to +0.018).
+- **Age dependence and held-out added value** (notebook 17, sections 1–3), and the retraining bootstrap (section
+  5).
+
+Not seen:
+- the feature-group models (E1);
+- corpus identification (E2);
+- the permutation control (E3);
+- any model trained only on single-site corpora (E4-primary);
+- caliper and overlap-weight matching (E5).
+
+Results that only repeat the analyses above are reported as **confirmatory re-runs**, not as tests planned in
+advance.
+
+**Caution for E4:** AVFAD-HSA has already been seen as a *test* set. Including it in E4-primary is still a new
+analysis, because the training sets differ, but its result is partly foreseeable. The [CONFIRM] choice in E4
+should be made with this in mind.
 
 ## 3. Experiments
 
@@ -105,6 +146,11 @@ propensity model (age, age², sex) are fitted inside each test corpus.
 - Also reported: standardized mean differences for age and sex after each scheme.
 
 ## 4. Statistics (all experiments)
+
+Estimators and code are those of notebooks 05, 16 and 17 v3.3.1. They are shared, not rewritten. A site or
+corpus enters a matched analysis only with at least 15 speakers per class and at least 10 expected matched
+pairs.
+
 
 - **Per-corpus AUCs:** class-stratified speaker bootstrap. Matched AUCs use exact inclusion weights
   (notebook 05 helpers).
