@@ -1,6 +1,6 @@
 # Analysis plan: is the residual cross-corpus signal voice or recording channel?
 
-**Status: decisions fixed on 2026-12-20, SVD and VOICED evidence, statistics and decision rule revised on 2026-12-22; awaiting the authors' sign-off. No experiment of section 4 has been run on the study data.** Notebook 18 has been tested on synthetic data only.
+**Status: CONFIRMED on 2026-12-22 by A. Atallah and A. N. Nasret.** No experiment of section 4 has been run on the study data. Notebook 18 has been tested on synthetic data only.
 
 **Who decided:**
 - At the authors' request, Claude (acting as methods supervisor) checked the corpus documentation and fixed the
