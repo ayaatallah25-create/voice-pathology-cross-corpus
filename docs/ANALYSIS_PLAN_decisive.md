@@ -1,6 +1,6 @@
 # Analysis plan: is the residual cross-corpus signal voice or recording channel?
 
-**Status: decisions fixed on 2026-12-20; awaiting the authors' sign-off. Nothing in sections 3–7 has been run.**
+**Status: decisions fixed on 2026-12-20, SVD and VOICED evidence corrected on 2026-12-22; awaiting the authors' sign-off. Nothing in sections 3–7 has been run.**
 
 **Who decided:**
 - At the authors' request, Claude (acting as methods supervisor) checked the corpus documentation and fixed the
@@ -50,6 +50,8 @@ All of the following were seen before this plan was fixed. Full numbers are in
   - AVFAD-HSA matched, eGeMAPS 0.590; eGeMAPS − age alone +0.095 (0.020–0.169).
   - AVFAD-HSA matched, WavLM 0.671; WavLM − age+sex +0.175.
   - PVQD-LA (10 matched pairs) is descriptive only.
+- **SVD recording dates** (section 3): seen on 2026-12-22 and used to choose the SVD subset. No model score was
+  looked at for that subset.
 - **Other single-site and within-corpus results:**
   - Site-controlled pooled estimate: 0.63 (0.60–0.66).
   - Within-corpus PVQD eGeMAPS AUC: 0.774.
@@ -62,29 +64,41 @@ Not seen:
 - the feature-group models (E1);
 - corpus identification (E2);
 - the permutation control (E3);
-- any model trained only on single-site corpora (E4-primary);
+- any model trained only on the site-restricted sets (E4-primary);
 - caliper and overlap-weight matching (E5);
 - the silence-only channel test (E6).
 
 Results that only repeat the analyses above are reported as **confirmatory re-runs**, not as tests planned in
 advance.
 
-## 3. Which corpora recorded both classes at one site (checked 2026-12-20)
+## 3. Which corpora recorded both classes at one site (checked 2026-12-20 and 2026-12-22)
 
 | Corpus | Tier | What the documentation says |
 |---|---|---|
 | HUPA | **A** | **Site:** all participants were recorded at Hospital Universitario Príncipe de Asturias, in one acoustically treated room, "following identical conditions for all participants". **Chain:** Kay CSL 4300B, Shure SM48 at 15 cm and 45°, fixed gain. **Source:** Puerta-Acevedo et al., *Data in Brief* 2026, section 4.3; Zenodo 17704572. |
 | AVFAD-HSA | **A** | **Chain:** one recording chain for the whole database: Behringer ECM 8000 on a tripod at 30 cm, Presonus AudioBox, 48 kHz. **Site:** controls were recruited partly at the hospitals. HSA is one "Visit place" in the metadata, holding both classes. **Source:** Jesus et al., IntechOpen 2017, section 2. |
-| VOICED | **B** | **Chain:** one device and protocol for all speakers: Samsung Galaxy S4 with Vox4Health, 20 cm, 45°, quiet room, the same noise filter. **Site:** recordings were made at the Federico II hospital ambulatories **or** at the ICAR-CNR medical room. The paper does not say which group was recorded where. **Source:** Cesari et al., *Comput. Electr. Eng.* 2018, section 3; PhysioNet. |
-| SVD | **B** | **Chain:** one system for the database: Kay CSL 4300B, condenser microphone, 50 kHz (Pützer, *PHONUS* 13, 2008). **Site:** patients were recorded in the clinical phonetics lab at the Caritas clinic St. Theresia. Where the healthy speakers were recorded is not documented. Secondary sources name both that lab and the Institute of Phonetics, and the HUPA paper notes "limited detail on the acoustic environment". |
+| VOICED | **B** | **Chain:** one device and protocol for all speakers: Samsung Galaxy S4 with Vox4Health, 20 cm, 45°, quiet room, the same noise filter. **Site:** recordings were made at the Federico II hospital ambulatories **or** at the ICAR-CNR medical room. Neither paper on the study says which group was recorded where, and the two per-speaker info files checked have no place or date field. **Source:** Cesari et al., *Comput. Electr. Eng.* 2018, section 3; Cesari et al., *BioMed Res. Int.* 2018, section 5.1; PhysioNet. |
+| SVD | **C** | **Chain:** Kay CSL 4300B, beyerdynamic NEM 192.15 condenser neckband microphone, 50 kHz. **Site:** at least two places. For the 534 healthy speakers and 534 patients analysed by the database author, recordings were made in the examination room of the "Klinische Phonetik" unit at the Caritas clinic St. Theresia **and** in a sound-treated van ("Audiomobil") used mainly for hearing tests of Deutsche Steinkohle AG staff. The clinic room was used for both classes. The author states that acoustic conditions were comparable. Which speakers were recorded in the van is not stated. **Source:** Pützer, *PHONUS* 13, 2008, chapter with sections 2.1–2.2.2 (pp. 63–65). **Dates:** see below. |
 
 - **Tier A:** one place and one recording chain for both classes, documented.
 - **Tier B:** one recording chain, but where each class was recorded is not documented.
+- **Tier C:** one recording chain, more than one place, and the classes mostly recorded on different days.
 - PVQD and the other AVFAD sites are excluded: their classes come mostly from different sites.
+
+**SVD recording dates** (`scripts/svd_recording_dates.py`; metadata only, all 2,225 sessions):
+- 82% of healthy sessions fall on days without any patient session. About 2% would be expected by chance.
+- 78% of patient sessions fall on days without any healthy session.
+- The two classes were therefore recorded largely in separate batches. The dates do not show the place, so a link
+  between the healthy batches and the van is likely but not proven.
+
+**SVD same-day subset:** speakers whose session date has at least one healthy and at least one patient session in
+the full metadata. Same day does not prove same room, but it removes the batch difference. An approximate count
+gives 138 healthy speakers and 172 patients before all study exclusions, and about 47 age/sex pairs.
 
 **What this means for the design:**
 - Tier A alone gives only two corpora, which is too few to pool.
-- The single-site analyses therefore use all four corpora. Every pooled result is repeated on Tier A alone
+- The site-restricted analyses therefore use four sets: HUPA, AVFAD-HSA, VOICED and the SVD same-day subset. Full
+  SVD is not treated as a single-site corpus. Every pooled result is repeated on Tier A alone
   (descriptive).
 - E6 adds a direct test of the channel that does not rely on documentation.
 
@@ -108,7 +122,7 @@ For each group, a LOCO model is trained with the notebook-05 design: all trainin
 
 **Evaluation sets:**
 - **(a)** Age/sex-matched test speakers of all five corpora, scored with the exact expected matched AUC.
-- **(b)** The single-site corpora of section 3. All four are pooled, and Tier A is reported alone.
+- **(b)** The four site-restricted sets of section 3. All four are pooled, and Tier A is reported alone.
 
 **Endpoints:**
 - **E1-primary:** pooled matched AUC of SOURCE on set (a). Test H1: AUC ≠ 0.5, two-sided. The claim needs
@@ -163,11 +177,12 @@ this plan is interpreted until the cause is found.
 - A leak of 0.02 would already matter: it is about one seventh of the matched voice − age+sex difference (0.14).
 - The earlier draft's threshold of 0.53 was looser than needed.
 
-### E4. Retraining on single-site corpora
+### E4. Retraining on the site-restricted sets
 
 **E4-primary**
-- **Design:** LOCO among HUPA, SVD, VOICED and AVFAD-HSA only. PVQD and the other AVFAD sites are out of both
-  training and testing.
+- **Design:** LOCO among HUPA, the SVD same-day subset, VOICED and AVFAD-HSA only. PVQD, the other AVFAD sites and
+  the rest of SVD are out of both training and testing.
+- **Fallback, fixed now:** if the SVD subset misses the inclusion rule of section 5, E4 runs without SVD.
 - **Endpoint:** pooled matched paired difference, eGeMAPS − age+sex.
 - **Test H2:** difference ≠ 0, two-sided. The claim needs a difference > 0.
 - **Decision: AVFAD-HSA is included.**
@@ -177,7 +192,7 @@ this plan is interpreted until the cause is found.
     training data of every fold.
 
 **E4-sensitivity** (descriptive)
-- The same analysis without AVFAD-HSA (three corpora).
+- The same analysis without AVFAD-HSA, without SVD, without VOICED, and with full SVD in place of the subset.
 - Tier A only, as two transfers: train on HUPA and test on AVFAD-HSA, then the reverse.
 
 **E4-secondary**
@@ -252,14 +267,14 @@ only.
 | Outcome | Condition | What the paper may claim |
 |---|---|---|
 | **Stop** | The E3 mean permuted matched AUC is above 0.52. | Nothing, until the leak is found and fixed. The fix and the rerun go to Deviations. |
-| **Voice supported** | All four hold, H1 and H2 after Holm:<br>1. E3 passes.<br>2. H1 is rejected, with SOURCE AUC > 0.5.<br>3. H2 is rejected, with difference > 0.<br>4. The SOURCE − SPECTRAL/LEVEL contrast is not significantly negative. | A modest phonatory signal transfers across corpora beyond age, sex and recording site.<br>If E6 flags a channel difference in a Tier B corpus, the claim is restricted to the analyses without that corpus, which are reported next to it. |
+| **Voice supported** | All four hold, H1 and H2 after Holm:<br>1. E3 passes.<br>2. H1 is rejected, with SOURCE AUC > 0.5.<br>3. H2 is rejected, with difference > 0.<br>4. The SOURCE − SPECTRAL/LEVEL contrast is not significantly negative. | A modest phonatory signal transfers across corpora beyond age, sex and recording site.<br>If E6 flags a channel difference in VOICED or the SVD subset, the claim is restricted to the analyses without that corpus, which are reported next to it. |
 | **Channel dominant** | E3 passes, and either:<br>(i) the E4-primary difference has an upper 95% bound below 0.05; or<br>(ii) H1 is not rejected, and SPECTRAL/LEVEL − SOURCE > 0 with a paired 95% CI that excludes 0. | The residual signal cannot be separated from the recording channel. The paper becomes an audit with a negative result. |
 | **Inconclusive** | Anything else, including H2 not rejected with an upper bound of 0.05 or more. | Report bounds only, and do not claim a voice signal.<br>Before submitting, seek a corpus that recorded both classes at one site with one protocol, for example Bridge2AI-Voice if its suitability is confirmed. |
 
 **Why "channel dominant" needs positive evidence:**
 - With four corpora, H2 can fail to be rejected simply because of low power. A non-significant H2 is therefore
   not evidence of a channel.
-- An upper bound below 0.05 is evidence: it shows that the advantage has largely gone in single-site corpora,
+- An upper bound below 0.05 is evidence: it shows that the advantage has largely gone in the site-restricted sets,
   against 0.14 overall.
 
 **E5 does not change the decision.** If the caliper or overlap estimates differ from decade matching by more
