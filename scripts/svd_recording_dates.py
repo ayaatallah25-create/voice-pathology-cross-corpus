@@ -11,6 +11,7 @@ import pandas as pd
 
 pkg = os.path.dirname(importlib.util.find_spec("sbvoicedb").origin)
 d = pd.read_csv(os.path.join(pkg, "summary.csv"), encoding="utf-8-sig")
+d = d[d.AufnahmeID <= 2611]  # the 182 sessions above 2611 have no audio in the public archive (Zenodo 16874898)
 day = pd.factorize(d.AufnahmeDatum)[0]
 healthy = (d.AufnahmeTyp == "n").to_numpy()
 
