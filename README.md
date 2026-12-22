@@ -35,11 +35,11 @@ No audio, no speaker-level metadata and no derived features are included. All co
 | `14_checks_before_rewrite` | Three checks before the rewrite: PVQD Holm p-value with 200,000 replicates, windows longer than 1 s, PVQD duplicate pairs by listening | CPU |
 | `16_mitigation` | Mitigation of the age/sex shortcut: matched training, balanced weights, normative residuals, LEACE (v3.3) | CPU |
 | `17_evidence_checks` | Age dependence per corpus, held-out added value of the voice, single sites, bootstrap with retraining (v3.3) | CPU |
-| `18_decisive` | Voice or recording channel: feature groups, permutation control, site-restricted retraining, silence test. Locked until `docs/ANALYSIS_PLAN_decisive.md` is signed off | CPU |
+| `18_decisive` | Voice or recording channel: feature groups, permutation control, site-restricted retraining, silence test. Plan fixed in advance: `docs/ANALYSIS_PLAN_decisive.md`; results: `docs/RESULTS_notebook18.md` | CPU |
 
 Order used for the published results: 01, 03, 04, 05, 09, 10a, 10b, then 05, 06, 07, 08, 09, 11, 12, 13. Notebook 09 revealed that the first PVQD windows often contained speech instead of the vowel; 10a/10b correct this, and 05–09 are then run again on the corrected data.
 
-**Revision v3.** After an internal review, notebooks 05–08 and 10a–13 were revised (matched-AUC estimation and inference, age+sex model selection, content-hashed feature caches, AVFAD-HSA matched analysis, adjusted analysis, global duplicate screen). For the v3 results run 05, 06, 07, 08, 11, 12, 13 in that order; results go to folders ending in `_v3`. Then, from revision v3.3, run 16 and then 17. Both refuse to run unless the speaker table and the notebook-05 predictions are those of the v3.2 run. Details: `docs/REVISION_v3.md`. The next experiment is described in `docs/ANALYSIS_PLAN_decisive.md`; it is run only after the authors have confirmed that plan.
+**Revision v3.** After an internal review, notebooks 05–08 and 10a–13 were revised (matched-AUC estimation and inference, age+sex model selection, content-hashed feature caches, AVFAD-HSA matched analysis, adjusted analysis, global duplicate screen). For the v3 results run 05, 06, 07, 08, 11, 12, 13 in that order; results go to folders ending in `_v3`. Then, from revision v3.3, run 16 and then 17. Both refuse to run unless the speaker table and the notebook-05 predictions are those of the v3.2 run. Details: `docs/REVISION_v3.md`. Notebook 18 follows `docs/ANALYSIS_PLAN_decisive.md`, which the authors confirmed before it was run (commit `5958ce2`).
 
 The notebooks expect the folder layout `MyDrive/AI_Voice_Research/data/` in Google Drive. AVFAD (zip files) and HUPA (`HUPA_db.zip`) must be placed there by the user after access has been granted.
 
